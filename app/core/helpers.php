@@ -1,7 +1,7 @@
 <?php
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function url($r = 'home', $p = []) { return BASE . '/index.php?' . http_build_query(['r' => $r] + $p); }
-function asset($p) { return BASE . '/public/' . $p; }
+function asset($p) { return BASE . '/' . ltrim($p, '/'); }
 function money($v) { return 'R$ ' . number_format((float)$v, 2, ',', '.'); }
 function csrf() { if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16)); return $_SESSION['csrf']; }
 function csrf_field() { return '<input type="hidden" name="csrf" value="' . csrf() . '">'; }
