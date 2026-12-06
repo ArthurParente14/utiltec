@@ -1,50 +1,94 @@
-// Música ambiente original estilo elevador: jazz/lounge suave sintetizado no navegador.
+// Botão de música ambiente: jazz lounge original gerado pelo navegador.
 (function () {
-  var b = document.getElementById('bgmBtn');
-  if (!b) return;
-  var ctx = null, master = null, loop = null, step = 0;
-  var chords = [
-    [261.63, 329.63, 392.00, 493.88],
-    [220.00, 261.63, 329.63, 392.00],
-    [174.61, 220.00, 261.63, 329.63],
-    [196.00, 246.94, 293.66, 369.99]
-  ];
-  var melody = [523.25,587.33,659.25,587.33,493.88,440.00,493.88,587.33,523.25,659.25,783.99,659.25,587.33,493.88,440.00,493.88];
-  function tone(freq, start, duration, volume, type) {
-    var osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, start);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(volume, start + 0.12);
-    gain.gain.setValueAtTime(volume, start + Math.max(0.13, duration - 0.18));
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    osc.connect(gain); gain.connect(master); osc.start(start); osc.stop(start + duration + 0.03);
-  }
-  function phrase() {
-    if (!ctx || ctx.state !== 'running') return;
-    var now = ctx.currentTime + 0.05, chord = chords[Math.floor(step / 4) % chords.length];
-    if (step % 4 === 0) chord.forEach(function (f, i) { tone(f, now, 2.0, i === 0 ? 0.035 : 0.022, 'sine'); });
-    tone(melody[step % melody.length], now + 0.03, 0.72, 0.045, 'triangle');
-    if (step % 2 === 1) tone(chord[2] * 2, now + 0.05, 0.38, 0.012, 'sine');
-    step++;
-  }
-  function update() {
-    var playing = ctx && ctx.state === 'running';
-    b.textContent = playing ? '⏸' : '▶';
-    b.classList.toggle('on', !!playing);
-    b.setAttribute('aria-label', playing ? 'Pausar música ambiente' : 'Tocar música ambiente');
-  }
-  b.addEventListener('click', function () {
-    var Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) { b.title = 'Seu navegador não suporta áudio'; return; }
-    if (!ctx) { ctx = new Audio(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); }
-    if (ctx.state === 'running') {
-      ctx.suspend().then(update);
-      if (loop) { clearInterval(loop); loop = null; }
-    } else {
-      ctx.resume().then(function () { phrase(); if (!loop) loop = setInterval(phrase, 650); update(); });
+  function iniciarBotaoMusica() {
+    var botao = document.getElementById('bgmBtn');
+    if (!botao || botao.dataset.musicReady === '1') return;
+    botao.dataset.musicReady = '1';
+
+    var audioCtx = null, master = null, timer = null, passo = 0;
+    var acordes = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 261.63, 329.63, 392.00],
+      [174.61, 220.00, 261.63, 329.63],
+      [196.00, 246.94, 293.66, 369.99]
+    ];
+    var melodia = [523.25,587.33,659.25,587.33,493.88,440.00,493.88,587.33,
+                   523.25,659.25,783.99,659.25,587.33,493.88,440.00,493.88];
+
+    function nota(freq, inicio, duracao, volume, onda) {
+      var osc = audioCtx.createOscillator();
+      var ganho = audioCtx.createGain();
+      osc.type = onda || 'sine';
+      osc.frequency.setValueAtTime(freq, inicio);
+      ganho.gain.setValueAtTime(0.0001, inicio);
+      ganho.gain.exponentialRampToValueAtTime(volume, inicio + 0.08);
+      ganho.gain.setValueAtTime(volume, inicio + duracao * 0.65);
+      ganho.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
+      osc.connect(ganho);
+      ganho.connect(master);
+      osc.start(inicio);
+      osc.stop(inicio + duracao + 0.02);
     }
-  });
-  update();
+
+    function tocarTrecho() {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      var t = audioCtx.currentTime + 0.03;
+      var acorde = acordes[Math.floor(passo / 4) % acordes.length];
+      if (passo % 4 === 0) {
+        acorde.forEach(function (f, i) { nota(f, t, 2.35, i === 0 ? 0.045 : 0.032, 'sine'); });
+      }
+      nota(melodia[passo % melodia.length], t, 0.58, 0.065, 'triangle');
+      nota(melodia[(passo + 2) % melodia.length] / 2, t, 0.85, 0.025, 'sine');
+      passo++;
+    }
+
+    function atualizar() {
+      var tocando = !!audioCtx && audioCtx.state === 'running';
+      botao.textContent = tocando ? 'Ⅱ' : '▶';
+      botao.classList.toggle('on', tocando);
+      botao.setAttribute('aria-label', tocando ? 'Pausar música ambiente' : 'Tocar música ambiente');
+      botao.title = tocando ? 'Pausar música ambiente' : 'Tocar música ambiente';
+    }
+
+    botao.addEventListener('click', function (evento) {
+      evento.preventDefault();
+      var AudioContextAPI = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextAPI) {
+        botao.title = 'Áudio não suportado neste navegador';
+        return;
+      }
+      try {
+        if (!audioCtx) {
+          audioCtx = new AudioContextAPI();
+          master = audioCtx.createGain();
+          master.gain.value = 0.7;
+          master.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'running') {
+          audioCtx.suspend().then(atualizar);
+          if (timer) { window.clearInterval(timer); timer = null; }
+          atualizar();
+        } else {
+          audioCtx.resume().then(function () {
+            tocarTrecho();
+            if (!timer) timer = window.setInterval(tocarTrecho, 620);
+            atualizar();
+          }).catch(function () {
+            botao.title = 'Não foi possível iniciar o áudio. Tente clicar novamente.';
+          });
+        }
+      } catch (erro) {
+        botao.title = 'Erro ao iniciar música: ' + erro.message;
+      }
+    });
+    atualizar();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarBotaoMusica);
+  } else {
+    iniciarBotaoMusica();
+  }
 })();
 
 // Categorias sem recarregar a página
