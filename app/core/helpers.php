@@ -11,7 +11,7 @@ function product_image_src($image) {
     return asset('uploads/' . rawurlencode($image));
 }
 function csrf() { if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16)); return $_SESSION['csrf']; }
-function csrf_field() { return '<input type="hidden" name="csrf" value="' . csrf() . '">; }
+function csrf_field() { return '<input type="hidden" name="csrf" value="' . csrf() . '">'; }
 
 function product_card($p) {
     $src = product_image_src($p['image'] ?? null);
