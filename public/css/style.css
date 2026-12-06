@@ -13,13 +13,14 @@ button{font:inherit;cursor:pointer}
 .login{background:none;border:1.5px solid var(--gold);color:var(--gold2);padding:8px 18px;border-radius:999px;font-weight:600;display:inline-block}
 
 /* SITE */
-body.site{display:grid;grid-template-columns:64px 1fr}
-@media(max-width:560px){body.site{grid-template-columns:40px 1fr}}
+body.site{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;min-height:100vh}
+@media(max-width:560px){body.site{grid-template-columns:40px minmax(0,1fr) 40px}}
 /* Largura maior no PC: menos faixa branca nas laterais */
 body.site .wrap{max-width:1480px;padding:0 32px}
 @media(max-width:700px){body.site .wrap{padding:0 14px}}
 .side{border-right:2px solid var(--gold);position:sticky;top:0;height:100vh;height:100dvh;
   background:url(../img/painellateral.png) center/cover no-repeat,linear-gradient(#fff,#f1e6c8)}
+.side-right{border-right:0;border-left:2px solid var(--gold);transform:scaleX(-1)}
 main{min-width:0}
 .band{border-block:2px solid var(--gold);padding:12px 0;margin-top:26px;background:#fffdf7}
 .band h2{font-size:22px;letter-spacing:2px;text-transform:uppercase}
