@@ -3,11 +3,19 @@ function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function url($r = 'home', $p = []) { return BASE . '/index.php?' . http_build_query(['r' => $r] + $p); }
 function asset($p) { return BASE . '/' . ltrim($p, '/'); }
 function money($v) { return 'R$ ' . number_format((float)$v, 2, ',', '.'); }
+function product_image_src($image) {
+    if (!$image) return '';
+    // Imagens novas são armazenadas como Data URI no banco.
+    if (strpos($image, 'data:image/') === 0) return $image;
+    // Compatibilidade com imagens antigas que ainda existam na pasta uploads.
+    return asset('uploads/' . rawurlencode($image));
+}
 function csrf() { if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16)); return $_SESSION['csrf']; }
-function csrf_field() { return '<input type="hidden" name="csrf" value="' . csrf() . '">'; }
+function csrf_field() { return '<input type="hidden" name="csrf" value="' . csrf() . '">; }
 
 function product_card($p) {
-    $img = $p['image'] ? '<img src="' . asset('uploads/' . rawurlencode($p['image'])) . '" alt="' . e($p['name']) . '" loading="lazy">' : '<span>📦</span>';
+    $src = product_image_src($p['image'] ?? null);
+    $img = $src ? '<img src="' . e($src) . '" alt="' . e($p['name']) . '" loading="lazy">' : '<span>📦</span>';
     $has = (int)$p['stock'] > 0;
     $msg = rawurlencode('Olá! Tenho interesse em: ' . $p['name']);
     echo '<div class="card"><div class="ph">' . $img . '</div><small>' . e($p['cat']) . '</small><h3>' . e($p['name']) . '</h3>'
