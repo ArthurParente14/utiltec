@@ -16,13 +16,17 @@ class Controller {
         $f = $_FILES[$field];
         if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > 3 * 1024 * 1024) throw new Exception('Foto inválida ou maior que 3 MB.');
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
-        $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mime] ?? null;
-        if (!$ext) throw new Exception('Use fotos JPG, PNG ou WEBP.');
-        if (!is_dir(UPLOAD_DIR)) mkdir(UPLOAD_DIR, 0755, true);
-        $name = bin2hex(random_bytes(8)) . '.' . $ext;
-        move_uploaded_file($f['tmp_name'], UPLOAD_DIR . '/' . $name);
-        if ($old) $this->removeImage($old);
-        return $name;
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) throw new Exception('Use fotos JPG, PNG ou WEBP.');
+        $bytes = file_get_contents($f['tmp_name']);
+        if ($bytes === false) throw new Exception('Não foi possível ler a foto enviada.');
+        // Vercel não mantém arquivos gravados no disco entre execuções.
+        // Data URI no LONGTEXT do TiDB mantém a imagem persistente.
+        return 'data:' . $mime . ';base64,' . base64_encode($bytes);
     }
-    protected function removeImage($n) { $p = UPLOAD_DIR . '/' . basename($n); if ($n && is_file($p)) unlink($p); }
+    protected function removeImage($n) {
+        // Imagens armazenadas no banco não precisam de exclusão no sistema de arquivos.
+        if (!$n || strpos($n, 'data:image/') === 0) return;
+        $p = UPLOAD_DIR . '/' . basename($n);
+        if (is_file($p)) unlink($p);
+    }
 }
