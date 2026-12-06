@@ -13,7 +13,7 @@ define('DB_SSL_CA', getenv('DB_SSL_CA') ?: (ROOT . '/certs/ca.pem'));
 
 define('WHATSAPP', getenv('WHATSAPP') ?: '553798198382');
 define('STORE_NAME', getenv('STORE_NAME') ?: 'Útil’Tec');
-define('ADDRESS', getenv('STORE_ADDRESS') ?: '156 R. Getúlio Vargas');
+define('ADDRESS', getenv('STORE_ADDRESS') ?: 'R. Getúlio Vargas, Bambuí - MG, 38900-000, Brasil');
 define('MAPS_EMBED', getenv('MAPS_EMBED') ?: '');
 
 if (!DB_USER || !DB_PASS) {
