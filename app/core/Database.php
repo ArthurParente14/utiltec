@@ -11,12 +11,18 @@ class Database {
             ];
             if (defined('PDO::MYSQL_ATTR_SSL_CA') && DB_SSL_CA && is_file(DB_SSL_CA)) {
                 $options[PDO::MYSQL_ATTR_SSL_CA] = DB_SSL_CA;
-                if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
-                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
-                }
+                if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
             }
             self::$pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
             self::$pdo->exec('ALTER TABLE products MODIFY image LONGTEXT NULL');
+            self::$pdo->exec("CREATE TABLE IF NOT EXISTS suppliers (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                name VARCHAR(150) NOT NULL,
+                contact VARCHAR(120) NULL,
+                phone VARCHAR(40) NULL,
+                email VARCHAR(160) NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB");
             self::ensureAdmin(self::$pdo);
         }
         return self::$pdo;
