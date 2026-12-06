@@ -20,6 +20,7 @@
       Breno Henrique
     </a></footer>
 </main>
+<aside class="side side-right" aria-hidden="true"></aside>
 <a class="fab" href="https://wa.me/<?= e(WHATSAPP) ?>" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
 <!-- Música ambiente original gerada no navegador -->
 <button id="bgmBtn" class="bgm" type="button" aria-label="Tocar ou pausar música ambiente" title="Música ambiente">▶</button>
