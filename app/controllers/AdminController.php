@@ -23,7 +23,88 @@ class AdminController extends Controller {
 
     function dashboard() {
         $this->requireAuth();
-        $this->view('admin/dashboard', ['cats' => Category::flat(), 'products' => Product::list(null, false)], 'admin');
+        $this->view('admin/dashboard', [
+            'cats' => Category::flat(),
+            'products' => Product::list(null, false),
+            'suppliers' => Supplier::all(),
+            'users' => User::all(),
+            'currentUser' => User::findById($_SESSION['uid'])
+        ], 'admin');
+    }
+
+    function userCreate() {
+        $this->requireAuth(); $this->checkCsrf();
+        $username = trim($_POST['username'] ?? '');
+        $password = $_POST['password'] ?? '';
+        if (!preg_match('/^[a-zA-Z0-9_.-]{3,50}$/', $username) || strlen($password) < 8) {
+            $this->flash('err', 'Use usuário com 3 a 50 caracteres (letras, números, ponto, hífen ou _) e senha com pelo menos 8 caracteres.');
+            $this->redirect('admin');
+        }
+        if (User::findByUsername($username)) {
+            $this->flash('err', 'Esse nome de usuário já está cadastrado.');
+            $this->redirect('admin');
+        }
+        User::create($username, $password);
+        $this->flash('ok', 'Usuário cadastrado com sucesso.');
+        $this->redirect('admin');
+    }
+
+    function profile() {
+        $this->requireAuth();
+        $this->view('admin/profile', ['account' => User::findById($_SESSION['uid'])], 'admin');
+    }
+
+    function profileSave() {
+        $this->requireAuth(); $this->checkCsrf();
+        $id = (int)$_SESSION['uid'];
+        $username = trim($_POST['username'] ?? '');
+        $current = $_POST['current_password'] ?? '';
+        $new = $_POST['new_password'] ?? '';
+        $confirm = $_POST['confirm_password'] ?? '';
+        if (!preg_match('/^[a-zA-Z0-9_.-]{3,50}$/', $username)) {
+            $this->flash('err', 'O usuário deve ter de 3 a 50 caracteres: letras, números, ponto, hífen ou _.');
+            $this->redirect('admin/profile');
+        }
+        $existing = User::findByUsername($username);
+        if ($existing && (int)$existing['id'] !== $id) {
+            $this->flash('err', 'Esse nome de usuário já está em uso.');
+            $this->redirect('admin/profile');
+        }
+        $password = null;
+        if ($new !== '' || $confirm !== '') {
+            $hash = User::passwordHash($id);
+            if (!$current || !$hash || !password_verify($current, $hash)) {
+                $this->flash('err', 'Informe sua senha atual corretamente para alterá-la.');
+                $this->redirect('admin/profile');
+            }
+            if (strlen($new) < 8 || $new !== $confirm) {
+                $this->flash('err', 'A nova senha deve ter pelo menos 8 caracteres e os campos precisam ser iguais.');
+                $this->redirect('admin/profile');
+            }
+            $password = $new;
+        }
+        User::updateAccount($id, $username, $password);
+        $this->flash('ok', 'Seus dados foram atualizados.');
+        $this->redirect('admin/profile');
+    }
+
+    function supplierSave() {
+        $this->requireAuth(); $this->checkCsrf();
+        $name = trim($_POST['name'] ?? '');
+        if ($name === '') {
+            $this->flash('err', 'Informe o nome do fornecedor.');
+            $this->redirect('admin');
+        }
+        Supplier::create($name, trim($_POST['contact'] ?? ''), trim($_POST['phone'] ?? ''), trim($_POST['email'] ?? ''));
+        $this->flash('ok', 'Fornecedor cadastrado.');
+        $this->redirect('admin');
+    }
+
+    function supplierDelete() {
+        $this->requireAuth(); $this->checkCsrf();
+        Supplier::delete((int)($_POST['id'] ?? 0));
+        $this->flash('ok', 'Fornecedor removido.');
+        $this->redirect('admin');
     }
 
     function categorySave() {
