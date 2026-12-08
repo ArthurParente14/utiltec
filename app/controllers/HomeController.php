@@ -4,8 +4,9 @@ class HomeController extends Controller {
         $cat = (int)($_GET['cat'] ?? 0);
         $current = $cat ? Category::find($cat) : null;
         $path = $current ? Category::path($cat) : [];
-        $products = Product::list($current ? Category::descendantIds($cat) : null);
-        return compact('current', 'path', 'products');
+        $search = trim($_GET['q'] ?? '');
+        $products = Product::list($current ? Category::descendantIds($cat) : null, true, $search);
+        return compact('current', 'path', 'products', 'search');
     }
 
     function index() {
