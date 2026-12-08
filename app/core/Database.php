@@ -28,13 +28,48 @@ class Database {
         return self::$pdo;
     }
     private static function ensureAdmin($pdo) {
+        /*
+         * Reset pontual de senhas, controlado por variáveis de ambiente.
+         * A migração é registrada para executar apenas uma vez.
+         */
+        $resetAll = getenv('ADMIN_RESET_ALL_USERS') === 'true';
+        $resetPassword = getenv('ADMIN_RESET_PASSWORD') ?: '';
+        if ($resetAll && $resetPassword !== '') {
+            $pdo->exec("CREATE TABLE IF NOT EXISTS app_migrations (
+                migration_key VARCHAR(120) PRIMARY KEY,
+                applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB");
+
+            $migration = 'reset_user_passwords_admin123_v1';
+            $check = $pdo->prepare('SELECT migration_key FROM app_migrations WHERE migration_key = ?');
+            $check->execute([$migration]);
+
+            if (!$check->fetchColumn()) {
+                $hash = password_hash($resetPassword, PASSWORD_DEFAULT);
+                $pdo->prepare('UPDATE users SET password_hash = ?')->execute([$hash]);
+
+                $adminUsername = getenv('ADMIN_USERNAME') ?: 'adminutiltec';
+                $find = $pdo->prepare('SELECT id FROM users WHERE username = ?');
+                $find->execute([$adminUsername]);
+                if (!$find->fetchColumn()) {
+                    $pdo->prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)')
+                        ->execute([$adminUsername, $hash]);
+                }
+
+                $pdo->prepare('INSERT INTO app_migrations (migration_key) VALUES (?)')
+                    ->execute([$migration]);
+            }
+            return;
+        }
+
+        // Cria o primeiro administrador quando a tabela ainda está vazia.
         $username = getenv('ADMIN_USERNAME') ?: '';
         $password = getenv('ADMIN_PASSWORD') ?: '';
         if ($username === '' || $password === '') return;
+
         $count = (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
         if ($count === 0) {
             $stmt = $pdo->prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)');
             $stmt->execute([$username, password_hash($password, PASSWORD_DEFAULT)]);
         }
-    }
-}
+    }}
