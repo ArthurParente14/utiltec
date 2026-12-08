@@ -10,9 +10,15 @@
 <!-- Lateral esquerda: coloque sua imagem em public/img/lateral.jpg -->
 <aside class="side" aria-hidden="true"></aside>
 <main>
-  <header class="top"><div class="wrap">
-    <a href="<?= url('home') ?>"><img src="<?= asset('img/logo.jpg') ?>" alt="<?= e(STORE_NAME) ?>"></a>
-    <a class="login" href="<?= url('admin') ?>">👤 Login</a>
+  <header class="top"><div class="wrap top-inner">
+    <a class="top-home" href="<?= url('home') ?>" aria-label="Página inicial">Início</a>
+    <form class="product-search" method="get" action="<?= url('home') ?>" role="search">
+      <input type="hidden" name="r" value="home">
+      <label class="sr-only" for="store-search">Pesquisar produtos</label>
+      <input id="store-search" type="search" name="q" value="<?= e($_GET['q'] ?? '') ?>" placeholder="O que você está procurando?" autocomplete="off">
+      <button type="submit" aria-label="Pesquisar">⌕</button>
+    </form>
+    <a class="login" href="<?= url('admin/login') ?>"><span class="login-icon" aria-hidden="true">♙</span><span>Entrar</span><span class="login-arrow" aria-hidden="true">→</span></a>
   </div></header>
   <?php require $content; ?>
   <footer>© <?= date('Y') ?> <?= e(STORE_NAME) ?> · Praticidade e tecnologia para sua rotina.<br><a>Desenvolvido por: <br> Mark Stembark<br>
