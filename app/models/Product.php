@@ -2,11 +2,19 @@
 class Product {
     private const BASE = 'SELECT p.*, c.name AS cat FROM products p JOIN categories c ON c.id = p.category_id';
 
-    static function list($catIds = null, $onlyActive = true) {
+    static function list($catIds = null, $onlyActive = true, $search = '') {
         $sql = self::BASE . ' WHERE 1';
+        $params = [];
         if ($onlyActive) $sql .= ' AND p.active=1';
         if ($catIds) $sql .= ' AND p.category_id IN (' . implode(',', array_map('intval', $catIds)) . ')';
-        return Database::get()->query($sql . ' ORDER BY p.id DESC')->fetchAll();
+        if ($search !== '') {
+            $sql .= ' AND (p.name LIKE ? OR c.name LIKE ?)';
+            $term = '%' . $search . '%';
+            $params = [$term, $term];
+        }
+        $stmt = Database::get()->prepare($sql . ' ORDER BY p.id DESC');
+        $stmt->execute($params);
+        return $stmt->fetchAll();
     }
 
     static function featured($n = 4) {
