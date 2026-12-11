@@ -21,10 +21,7 @@
     <a class="login" href="<?= url('admin/login') ?>"><span class="login-icon" aria-hidden="true">♙</span><span>Entrar</span><span class="login-arrow" aria-hidden="true">→</span></a>
   </div></header>
   <?php require $content; ?>
-  <footer>© <?= date('Y') ?> <?= e(STORE_NAME) ?> · Praticidade e tecnologia para sua rotina.<br><a>Desenvolvido por: <br> Mark Stembark<br>
-      Arthur Parente<br>
-      Breno Henrique
-    </a></footer>
+  <footer>© <?= date('Y') ?> <?= e(STORE_NAME) ?> · Tecnologia e praticidade para o seu dia a dia.</footer>
 </main>
 <aside class="side side-right" aria-hidden="true"></aside>
 <a class="fab" href="https://wa.me/<?= e(WHATSAPP) ?>" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
